@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PoloNord.AppHost/PoloNord.AppHost.csproj" />
+    <Project Path="src/PoloNord.Hosting.Renne/PoloNord.Hosting.Renne.csproj" />
+    <Project Path="src/PoloNord.ServiceDefaults/PoloNord.ServiceDefaults.csproj" />
+    <Project Path="src/PoloNord.Slitta/PoloNord.Slitta.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PoloNord.Hosting.Renne.Tests/PoloNord.Hosting.Renne.Tests.csproj" />
+  </Folder>
+</Solution>

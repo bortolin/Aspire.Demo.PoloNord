@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>437fc0e8-d585-47c1-9048-d6b70bc292dd</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.1" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Nella demo le renne si sviluppano qui accanto; gli elfi le ricevono come pacchetto (vedi XMasDev.PoloNord.Platform) -->
+    <ProjectReference Include="..\PoloNord.Hosting.Renne\PoloNord.Hosting.Renne.csproj" IsAspireProjectResource="false" />
+  </ItemGroup>
+
+</Project>

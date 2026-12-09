@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Aspire.Hosting</RootNamespace>
+
+    <!-- Metadati del pacchetto NuGet (step-7) -->
+    <PackageId>PoloNord.Hosting.Renne</PackageId>
+    <Version>1.0.0</Version>
+    <Authors>Polo Nord S.p.A. – Platform Team</Authors>
+    <Description>Slitta, carrello dei regali e renne addestrati per .NET Aspire.</Description>
+    <PackageTags>aspire;integration;hosting;renne;slitta;carrello</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting" Version="17.0.1" />
+    <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.1" />
+    <PackageReference Include="Aspire.Hosting.Redis" Version="17.0.1" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,185 @@
+/* ===== La scena della slitta ===== */
+html, body { margin: 0; height: 100%; }
+body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; background: #0a1230; }
+
+.cielo {
+    position: relative;
+    height: 100vh;
+    overflow: hidden;
+    background: radial-gradient(ellipse at 80% 10%, #2b3f7a 0%, #142259 35%, #0a1230 75%);
+}
+
+.insegna { position: absolute; top: 24px; left: 32px; color: #fdf6d8; z-index: 2; }
+.insegna h1 { margin: 0; font-size: 2.4rem; letter-spacing: .02em; text-shadow: 0 0 18px rgba(255, 230, 160, .45); }
+.insegna p { margin: .4rem 0 0; font-size: 1.2rem; opacity: .85; }
+
+.scena { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* cielo */
+.stella { fill: #fff8e1; animation: scintilla 3.5s ease-in-out infinite; }
+@keyframes scintilla { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+.luna { fill: #fdf6d8; filter: drop-shadow(0 0 30px rgba(253, 246, 216, .7)); }
+
+/* paesaggio che scorre */
+.montagna { fill: #1b2a52; }
+.collina { fill: #e8f0ff; }
+.strato { animation: scorri linear infinite; }
+.strato.lontano { animation-duration: var(--scorrimento-lontano); }
+.strato.vicino  { animation-duration: var(--scorrimento-vicino); }
+.a-terra .strato { animation: none; }
+@keyframes scorri { from { transform: translateX(0); } to { transform: translateX(-1600px); } }
+
+/* la squadra ondeggia in volo */
+.in-volo .squadra { animation: ondeggia 3s ease-in-out infinite; }
+.a-terra .squadra { transform: translateY(110px); }
+@keyframes ondeggia { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+
+.redini { fill: none; stroke: #f1c40f; stroke-width: 3; stroke-linejoin: round; }
+
+/* slitta */
+.scocca  { fill: #c0392b; stroke: #f1c40f; stroke-width: 4; }
+.decoro  { fill: none; stroke: #f1c40f; stroke-width: 3; }
+.pattino { fill: none; stroke: #f1c40f; stroke-width: 6; stroke-linecap: round; }
+.sacco   { fill: #8d5a2b; }
+.regalo.verde { fill: #27ae60; }
+.regalo.blu   { fill: #2e86de; }
+.nastro  { fill: none; stroke: #f1c40f; stroke-width: 3; }
+.giubba  { fill: #d63031; }
+.viso    { fill: #f8c9a0; }
+.barba, .bordo, .pompon { fill: #ffffff; }
+.cappello { fill: #d63031; }
+
+/* renne */
+.corpo, .zampa { fill: #8b5a2b; }
+.pancia, .coda { fill: #e9d3b5; }
+.muso     { fill: #a87445; }
+.orecchio { fill: #6e4521; }
+.occhio   { fill: #1a1a1a; }
+.corna    { fill: none; stroke: #e0c49a; stroke-width: 4; stroke-linecap: round; }
+.naso     { fill: #2d2d2d; }
+.collare  { fill: none; stroke: #c0392b; stroke-width: 5; stroke-linecap: round; }
+.campanella { fill: #f1c40f; }
+.nome-renna { fill: #fdf6d8; font-size: 22px; font-weight: 600; letter-spacing: .03em; stroke: #0a1230; stroke-width: 5px; paint-order: stroke; }
+
+.naso-rosso .naso { fill: #ff2a2a; animation: brilla 1.4s ease-in-out infinite; }
+@keyframes brilla {
+    0%, 100% { filter: drop-shadow(0 0 4px #ff2a2a); }
+    50%      { filter: drop-shadow(0 0 16px #ff4d4d) drop-shadow(0 0 28px #ff2a2a); }
+}
+
+.zampa { transform-box: fill-box; transform-origin: top center; }
+.in-volo .zampa.a { animation: galoppo var(--passo) ease-in-out infinite alternate; }
+.in-volo .zampa.b { animation: galoppo var(--passo) ease-in-out infinite alternate-reverse; }
+@keyframes galoppo { from { transform: rotate(32deg); } to { transform: rotate(-32deg); } }
+
+/* neve */
+.fiocco {
+    position: absolute; top: -10px; border-radius: 50%;
+    background: #fff; opacity: .85; pointer-events: none;
+    animation: nevica linear infinite;
+}
+@keyframes nevica {
+    from { transform: translate(0, -10vh); }
+    to   { transform: translate(40px, 110vh); }
+}
+
+/* ===== Stato vivo delle renne (step-3) ===== */
+.energia-fondo { fill: rgba(255, 255, 255, .18); }
+.energia-livello { transition: width .5s linear, fill .5s; }
+.energia-alta  .energia-livello { fill: #2ecc71; }
+.energia-media .energia-livello { fill: #f1c40f; }
+.energia-bassa .energia-livello { fill: #e74c3c; }
+
+/* turbo: scie luminose e un bagliore dorato */
+.scie line { stroke: #fff6c2; stroke-width: 4; stroke-linecap: round; opacity: 0; }
+.condizione-turbo .scie line { animation: scia .35s linear infinite; }
+.condizione-turbo .scie line:nth-child(2) { animation-delay: -.12s; }
+.condizione-turbo .scie line:nth-child(3) { animation-delay: -.24s; }
+@keyframes scia { from { opacity: .9; transform: translateX(0); } to { opacity: 0; transform: translateX(-40px); } }
+.condizione-turbo .corpo { filter: drop-shadow(0 0 10px rgba(255, 220, 90, .9)); }
+
+/* chi dorme o riposa non galoppa */
+.condizione-dorme .zampa, .condizione-ariposo .zampa, .condizione-aterra .zampa { animation: none !important; }
+.condizione-dorme { opacity: .75; }
+
+.zzz text { fill: #cfe3ff; font-size: 22px; font-weight: 700; opacity: 0; }
+.condizione-dorme .zzz text, .condizione-ariposo .zzz text { animation: zzz 2.4s ease-in-out infinite; }
+.zzz text:nth-child(2) { animation-delay: .5s !important; }
+.zzz text:nth-child(3) { animation-delay: 1s !important; }
+@keyframes zzz { 0% { opacity: 0; transform: translateY(8px); } 40% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px); } }
+
+.sudore { fill: #8fd3ff; opacity: 0; }
+.condizione-stanca .sudore { animation: suda 1.2s ease-in infinite; }
+@keyframes suda { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(18px); } }
+
+/* step-2: il carrello dei regali */
+.cassone { fill: #7f4f24; stroke: #f1c40f; stroke-width: 4; }
+.timone  { fill: none; stroke: #f1c40f; stroke-width: 4; stroke-linecap: round; }
+.regalo.rosso { fill: #e74c3c; }
+.regalo.oro   { fill: #f39c12; }
+.regalo-carrello { animation: arriva .5s ease-out; }
+@keyframes arriva { from { transform: translateY(-40px); opacity: 0; } }
+.altri-regali, .nome-carrello { fill: #fdf6d8; font-size: 20px; font-weight: 600; stroke: #0a1230; stroke-width: 5px; paint-order: stroke; }
+
+/* ===== Bufera di neve (step-4) ===== */
+.avviso-bufera {
+    display: inline-block; margin-top: .6rem !important; padding: .4rem .9rem;
+    background: rgba(255, 255, 255, .14); border-radius: 999px; font-size: 1.15rem;
+    backdrop-filter: blur(4px);
+}
+
+.nebbia {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(ellipse at 50% 60%, rgba(220, 230, 245, .2) 0%, rgba(220, 230, 245, .85) 70%);
+    transition: opacity 1.5s ease;
+    animation: vortica 6s ease-in-out infinite alternate;
+}
+.bufera-leggera  .nebbia { opacity: .35; }
+.bufera-forte    .nebbia { opacity: .6; }
+.bufera-tormenta .nebbia { opacity: .8; }
+@keyframes vortica { from { transform: translateX(-3%) scale(1.05); } to { transform: translateX(3%) scale(1.1); } }
+
+/* la neve della bufera arriva di traverso e più veloce */
+.bufera .fiocco { animation-name: tormenta; animation-duration: 2.5s !important; }
+@keyframes tormenta {
+    from { transform: translate(30vw, -10vh); }
+    to   { transform: translate(-30vw, 110vh); }
+}
+
+/* il fascio di luce del naso rosso: si vede solo in bufera, sopra la nebbia */
+.fascio { fill: url(#luce-rossa); opacity: 0; transition: opacity 1s; pointer-events: none; }
+.bufera .guida.naso-rosso .fascio { opacity: 1; animation: pulsa 1.4s ease-in-out infinite; }
+@keyframes pulsa { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+
+.stella-guida { font-size: 28px; opacity: 0; transition: opacity .5s; }
+.guida .stella-guida { opacity: 1; animation: ondeggia 2s ease-in-out infinite; }
+
+/* in bufera la squadra resta visibile sopra la nebbia */
+.bufera .scena { position: relative; z-index: 1; }
+.bufera .nebbia { z-index: 1; }
+.bufera .squadra { filter: drop-shadow(0 0 6px rgba(10, 18, 48, .6)); }
+
+/* ===== Pagine: libretto della renna e manuale di volo (step-5) ===== */
+.pagina {
+    min-height: 100vh; box-sizing: border-box; padding: 48px 64px; color: #fdf6d8;
+    background: radial-gradient(ellipse at 80% 10%, #2b3f7a 0%, #142259 35%, #0a1230 75%);
+}
+.pagina a { color: #ffd76a; }
+.pagina h1 { font-size: 3rem; margin: .2rem 0 1.2rem; }
+.intestazione { text-transform: uppercase; letter-spacing: .15em; font-size: .85rem; opacity: .7; margin: 0; }
+.note { opacity: .75; margin-top: 2rem; }
+
+.libretto { display: flex; gap: 48px; align-items: center; flex-wrap: wrap; }
+.ritratto svg { width: 460px; max-width: 90vw; }
+.scheda dl { display: grid; grid-template-columns: max-content 1fr; gap: .7rem 1.6rem; font-size: 1.3rem; }
+.scheda dt { opacity: .7; }
+.scheda dd { margin: 0; font-weight: 600; }
+.barra { display: inline-block; width: 180px; height: 12px; border-radius: 6px; background: rgba(255,255,255,.18); vertical-align: middle; margin-right: .5rem; overflow: hidden; }
+.barra span { display: block; height: 100%; background: #2ecc71; transition: width .5s linear; }
+
+.manuale table { border-collapse: collapse; font-size: 1.15rem; max-width: 1100px; }
+.manuale th, .manuale td { text-align: left; padding: .8rem 1rem; border-bottom: 1px solid rgba(255,255,255,.15); }
+.manuale th { opacity: .7; font-weight: 600; }
+
+.inventario ol { font-size: 1.3rem; columns: 2; max-width: 900px; line-height: 1.8; }
+.inventario code { color: #ffd76a; }

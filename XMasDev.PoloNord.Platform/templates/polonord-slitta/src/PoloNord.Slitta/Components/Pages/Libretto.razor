@@ -1,0 +1,89 @@
+@page "/renne/{Nome}"
+@rendermode InteractiveServer
+@implements IDisposable
+@inject SlittaState Slitta
+
+<PageTitle>📋 Libretto di @Nome</PageTitle>
+
+<div class="pagina">
+    @if (_renna is null)
+    {
+        <h1>🤷 Nessuna renna di nome “@Nome” nella stalla</h1>
+        <p><a href="/">← Torna alla slitta</a></p>
+    }
+    else
+    {
+        <div class="libretto @(_renna.NasoRosso ? "naso-rosso" : "")">
+            <div class="ritratto">
+                <svg viewBox="-60 -80 280 230" class="in-volo">
+                    <Renna Stato="_renna" X="0" Y="0" />
+                </svg>
+            </div>
+
+            <div class="scheda">
+                <p class="intestazione">Libretto di addestramento · Polo Nord S.p.A.</p>
+                <h1>@_renna.Nome</h1>
+
+                <dl>
+                    <dt>Condizione</dt>
+                    <dd>@Descrivi(_renna.Condizione)</dd>
+
+                    <dt>Energia</dt>
+                    <dd>
+                        <span class="barra"><span style="width: @(_renna.Energia)%"></span></span>
+                        @_renna.Energia%
+                    </dd>
+
+                    <dt>Velocità di crociera</dt>
+                    <dd>@(new string('★', _renna.VelocitaBase))@(new string('☆', 5 - _renna.VelocitaBase)) (@_renna.VelocitaBase/5)</dd>
+
+                    <dt>Velocità adesso</dt>
+                    <dd>@Svg.N(_renna.VelocitaEffettiva)</dd>
+
+                    <dt>Naso</dt>
+                    <dd>@(_renna.NasoRosso ? "🔴 Rosso: abilitata alla guida nella nebbia" : "⚫ Normale")</dd>
+                </dl>
+
+                <p class="note">
+                    I dati arrivano dall'AppHost (<code>AddRenna("@_renna.Nome")</code>) e si aggiornano dal vivo.
+                </p>
+                <p><a href="/">← Torna alla slitta</a> · <a href="/manuale">📜 Manuale di volo</a></p>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public string Nome { get; set; } = "";
+
+    private RennaSnapshot? _renna;
+
+    protected override void OnParametersSet()
+    {
+        Aggiorna();
+        Slitta.Cambiato -= AlCambiamento;
+        Slitta.Cambiato += AlCambiamento;
+    }
+
+    private void Aggiorna() =>
+        _renna = Slitta.Fotografia().Renne.FirstOrDefault(r => string.Equals(r.Nome, Nome, StringComparison.OrdinalIgnoreCase));
+
+    private void AlCambiamento() => InvokeAsync(() =>
+    {
+        Aggiorna();
+        StateHasChanged();
+    });
+
+    private static string Descrivi(Condizione c) => c switch
+    {
+        Condizione.InVolo => "🟢 In volo",
+        Condizione.Turbo => "⚡ Turbo!",
+        Condizione.Stanca => "🟡 Stanca",
+        Condizione.Dorme => "😴 Dorme",
+        Condizione.ARiposo => "🌙 A riposo",
+        Condizione.ATerra => "❄️ A terra",
+        _ => c.ToString()
+    };
+
+    public void Dispose() => Slitta.Cambiato -= AlCambiamento;
+}

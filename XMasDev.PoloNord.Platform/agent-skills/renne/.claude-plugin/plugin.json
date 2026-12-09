@@ -1,0 +1,8 @@
+{
+  "name": "renne",
+  "description": "Aggiungere slitta, carrello dei regali e renne a un AppHost Aspire e guidarli con la CLI Aspire.",
+  "version": "1.0.0",
+  "author": { "name": "Polo Nord S.p.A. – Platform Team" },
+  "keywords": [ "aspire", "polonord", "renne", "slitta", "carrello" ],
+  "skills": "./skills/"
+}

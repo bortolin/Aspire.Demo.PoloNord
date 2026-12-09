@@ -1,0 +1,79 @@
+@* Una renna in volo, rivolta verso destra. Coordinate locali: circa 150 x 140. *@
+<g class="renna @Classe"
+   data-renna="@Stato.Nome"
+   data-condizione="@Stato.Condizione"
+   transform="translate(@Svg.N(X) @Svg.N(Y))"
+   style="--passo: @Passo">
+
+    @* il fascio di luce del naso rosso, che buca la nebbia durante la bufera *@
+    <polygon class="fascio" points="145,24 420,-40 420,90" />
+
+    @* stella della renna che guida *@
+    <text class="stella-guida" x="62" y="-58" text-anchor="middle">⭐</text>
+
+    @* scie del turbo *@
+    <g class="scie">
+        <line x1="-40" y1="40" x2="0" y2="40" />
+        <line x1="-55" y1="58" x2="-5" y2="58" />
+        <line x1="-35" y1="76" x2="5" y2="76" />
+    </g>
+
+    @* zampe posteriori e anteriori: due coppie che galoppano sfasate *@
+    <g class="zampe">
+        <rect class="zampa a" x="26" y="68" width="8" height="40" rx="4" />
+        <rect class="zampa b" x="40" y="68" width="8" height="40" rx="4" />
+        <rect class="zampa b" x="78" y="68" width="8" height="40" rx="4" />
+        <rect class="zampa a" x="92" y="68" width="8" height="40" rx="4" />
+    </g>
+
+    <ellipse class="coda" cx="16" cy="50" rx="8" ry="5" />
+    <ellipse class="corpo" cx="62" cy="58" rx="48" ry="24" />
+    <ellipse class="pancia" cx="64" cy="68" rx="32" ry="10" />
+    <polygon class="corpo" points="92,48 106,18 120,24 110,58" />
+
+    @* corna *@
+    <path class="corna" d="M114 12 L104 -14 M108 -4 L96 -10 M106 -10 L100 -22 M122 12 L130 -14 M128 -4 L140 -10 M130 -10 L138 -22" />
+
+    <ellipse class="orecchio" cx="108" cy="14" rx="8" ry="3" transform="rotate(-25 108 14)" />
+    <ellipse class="corpo" cx="122" cy="20" rx="17" ry="11" />
+    <ellipse class="muso" cx="137" cy="25" rx="9" ry="7" />
+    <circle class="occhio" cx="122" cy="16" r="2.5" />
+
+    <circle class="naso" cx="145" cy="24" r="@(Stato.NasoRosso ? 6 : 4)" />
+
+    @* collare dorato con campanella *@
+    <path class="collare" d="M98 44 Q108 56 118 50" />
+    <circle class="campanella" cx="108" cy="56" r="4" />
+
+    <text class="nome-renna" x="62" y="135" text-anchor="middle">@Stato.Nome</text>
+
+    @* barra dell'energia sopra le corna *@
+    <g class="energia" transform="translate(22 -46)">
+        <rect class="energia-fondo" width="100" height="10" rx="5" />
+        <rect class="energia-livello" width="@Stato.Energia" height="10" rx="5" />
+    </g>
+
+    @* chi dorme (o riposa) fa le Zzz *@
+    <g class="zzz">
+        <text x="150" y="-6">z</text>
+        <text x="162" y="-22">z</text>
+        <text x="176" y="-40">Z</text>
+    </g>
+
+    @* goccia di sudore quando è stanca *@
+    <path class="sudore" d="M100 6 Q96 14 100 18 Q104 14 100 6 Z" />
+</g>
+
+@code {
+    [Parameter, EditorRequired] public RennaSnapshot Stato { get; set; } = default!;
+    [Parameter] public bool Guida { get; set; }
+    [Parameter] public double X { get; set; }
+    [Parameter] public double Y { get; set; }
+
+    // Più la renna è veloce, più il galoppo è rapido (il turbo arriva a velocità 10).
+    private string Passo => Svg.N(Math.Max(0.12, 1.2 - Stato.VelocitaEffettiva * 0.18)) + "s";
+
+    private string Classe =>
+        $"{(Stato.NasoRosso ? "naso-rosso" : "")} {(Guida ? "guida" : "")} condizione-{Stato.Condizione.ToString().ToLowerInvariant()} " +
+        (Stato.Energia < 30 ? "energia-bassa" : Stato.Energia < 60 ? "energia-media" : "energia-alta");
+}

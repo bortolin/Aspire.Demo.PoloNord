@@ -1,0 +1,53 @@
+@page "/carrello"
+@rendermode InteractiveServer
+@implements IDisposable
+@inject CarrelloState CarrelloDeiRegali
+
+<PageTitle>🎁 Inventario dei regali</PageTitle>
+
+<div class="pagina inventario">
+    <p class="intestazione">Polo Nord S.p.A. · Carrello dei regali</p>
+    <h1>🎁 Inventario dei regali</h1>
+
+    @if (!_carrello.Attaccato)
+    {
+        <p>Nessun carrello attaccato alla slitta: nell'AppHost usa <code>.WithCarrello(builder.AddCarrello("regali"))</code>.</p>
+    }
+    else if (_carrello.Regali.Count == 0)
+    {
+        <p>Il carrello è vuoto. Nella dashboard usa il comando ➕ <strong>Carica i regali</strong> sul carrello.</p>
+    }
+    else
+    {
+        <p>@_carrello.Regali.Count @(_carrello.Regali.Count == 1 ? "regalo" : "regali") pronti per la consegna:</p>
+        <ol>
+            @foreach (var regalo in _carrello.Regali)
+            {
+                <li>@regalo</li>
+            }
+        </ol>
+    }
+
+    <p class="note">
+        Il carrello è un Redis, ma la slitta non lo sa: riceve dall'AppHost solo una connection string.
+    </p>
+    <p><a href="/">← Torna alla slitta</a></p>
+</div>
+
+@code {
+    private CarrelloSnapshot _carrello = new(false, []);
+
+    protected override void OnInitialized()
+    {
+        _carrello = CarrelloDeiRegali.Fotografia();
+        CarrelloDeiRegali.Cambiato += AlCambiamento;
+    }
+
+    private void AlCambiamento() => InvokeAsync(() =>
+    {
+        _carrello = CarrelloDeiRegali.Fotografia();
+        StateHasChanged();
+    });
+
+    public void Dispose() => CarrelloDeiRegali.Cambiato -= AlCambiamento;
+}

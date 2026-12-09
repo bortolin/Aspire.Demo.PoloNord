@@ -1,0 +1,47 @@
+@* Il carrello dei regali, agganciato dietro la slitta. Coordinate locali: circa 170 x 140. *@
+<g class="carrello" transform="translate(@Svg.N(X) @Svg.N(Y))" data-regali="@Regali.Count">
+    @* timone verso la slitta *@
+    <path class="timone" d="M150 96 L182 96" />
+
+    @* i regali impilati, dal basso verso l'alto *@
+    @for (var i = 0; i < Math.Min(Regali.Count, Visibili); i++)
+    {
+        var colonna = i % PerFila;
+        var fila = i / PerFila;
+        var x = 16 + colonna * 32 + (fila % 2) * 8;
+        var y = 34 - fila * 24;
+        <g transform="translate(@x @y)">
+            <g class="regalo-carrello">
+                <title>@Regali[i]</title>
+                <rect class="regalo @Colori[i % Colori.Length]" width="26" height="22" rx="2" />
+                <path class="nastro" d="M13 0 V22 M0 11 H26" />
+            </g>
+        </g>
+    }
+    @if (Regali.Count > Visibili)
+    {
+        <g><text class="altri-regali" x="140" y="@(34 - (Visibili / PerFila) * 24 + 12)">+@(Regali.Count - Visibili)</text></g>
+    }
+
+    @* cassone *@
+    <path class="cassone" d="M6 56 L150 56 L144 110 L14 110 Z" />
+    <path class="decoro" d="M24 82 H132" />
+
+    @* pattini *@
+    <path class="pattino" d="M34 110 L38 128 M124 110 L120 128" />
+    <path class="pattino" d="M10 128 L150 128" />
+
+    <text class="nome-carrello" x="78" y="160" text-anchor="middle">
+        @(Regali.Count == 0 ? "carrello vuoto" : $"{Regali.Count} {(Regali.Count == 1 ? "regalo" : "regali")}")
+    </text>
+</g>
+
+@code {
+    private const int PerFila = 4;
+    private const int Visibili = 16;
+    private static readonly string[] Colori = ["verde", "blu", "rosso", "oro"];
+
+    [Parameter] public IReadOnlyList<string> Regali { get; set; } = [];
+    [Parameter] public double X { get; set; }
+    [Parameter] public double Y { get; set; }
+}

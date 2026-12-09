@@ -1,0 +1,182 @@
+@page "/"
+@rendermode InteractiveServer
+@implements IDisposable
+@inject SlittaState Slitta
+@inject CarrelloState CarrelloDeiRegali
+
+<PageTitle>🛷 La slitta del Polo Nord</PageTitle>
+
+<div class="cielo @ClasseBufera">
+    <header class="insegna">
+        <h1>🛷 La slitta del Polo Nord</h1>
+        <p>
+            @if (Renne.Count == 0)
+            {
+                <span>Nessuna renna attaccata: la slitta resta a terra.</span>
+            }
+            else
+            {
+                <span>@Renne.Count @(Renne.Count == 1 ? "renna" : "renne") · velocità @Svg.N(VelocitaTotale) · @(_stato.InVolo ? "in volo" : "a terra")</span>
+            }
+            @if (_carrello.Attaccato)
+            {
+                <span> · 🎁 @_carrello.Regali.Count @(_carrello.Regali.Count == 1 ? "regalo" : "regali") nel carrello</span>
+            }
+        </p>
+        @if (_stato.Bufera is { } bufera)
+        {
+            <p class="avviso-bufera">
+                ❄️ Bufera @bufera.Intensita.ToString().ToLowerInvariant()! Guida <strong>@bufera.Guida</strong>
+                @(bufera.GuidaConNasoRosso ? "e il naso rosso illumina la strada 🔴" : "ma senza naso rosso si vede poco… 🌫️")
+                · @bufera.SecondiRimasti s
+            </p>
+        }
+    </header>
+
+    <svg class="scena @(InVolo ? "in-volo" : "a-terra")"
+         viewBox="0 0 @Svg.N(Larghezza) 600" preserveAspectRatio="xMidYMax meet"
+         style="--scorrimento-lontano: @Durata(140); --scorrimento-vicino: @Durata(60)">
+
+        <defs>
+            <linearGradient id="luce-rossa" x1="0" x2="1" y1="0" y2="0">
+                <stop offset="0" stop-color="#ff3b3b" stop-opacity=".85" />
+                <stop offset="1" stop-color="#ff3b3b" stop-opacity="0" />
+            </linearGradient>
+        </defs>
+
+        @* stelle e luna *@
+        @foreach (var s in _stelle)
+        {
+            <circle class="stella" cx="@s.X" cy="@s.Y" r="@Svg.N(s.R)" style="animation-delay: @(Svg.N(s.Ritardo))s" />
+        }
+        <circle class="luna" cx="@Svg.N(Larghezza - 180)" cy="100" r="52" />
+
+        @* montagne lontane e colline innevate che scorrono *@
+        <g class="strato lontano">
+            @for (var i = -2; i < Tessere; i++)
+            {
+                <path class="montagna" transform="translate(@(i * 1600) 0)"
+                      d="M0 900 L0 430 L120 340 L220 410 L340 310 L470 420 L560 360 L700 430 L820 330 L960 420 L1080 350 L1200 430 L1320 320 L1460 410 L1600 430 L1600 900 Z" />
+            }
+        </g>
+        <g class="strato vicino">
+            @for (var i = -2; i < Tessere; i++)
+            {
+                <path class="collina" transform="translate(@(i * 1600) 0)"
+                      d="M0 900 L0 500 Q100 460 200 490 T400 485 T600 500 T800 470 T1000 495 T1200 475 T1400 500 T1600 500 L1600 900 Z" />
+            }
+        </g>
+
+        @* la squadra: slitta + renne, legate dalle redini *@
+        <g class="squadra">
+            <polyline class="redini" points="@Redini" />
+            @if (_carrello.Attaccato)
+            {
+                <Carrello Regali="_carrello.Regali" X="@(InizioSquadra - LarghezzaCarrello)" Y="250" />
+            }
+            <SlittaDisegno X="@InizioSquadra" Y="250" />
+            @for (var i = 0; i < Renne.Count; i++)
+            {
+                <Renna Stato="Renne[i]" Guida="@(_stato.Bufera?.Guida == Renne[i].Nome)" X="@PosizioneRenna(i)" Y="262" />
+            }
+        </g>
+    </svg>
+
+    @* nebbia della bufera *@
+    <div class="nebbia"></div>
+
+    @* neve: durante la bufera i fiocchi aumentano *@
+    @foreach (var f in _fiocchi.Take(FiocchiVisibili))
+    {
+        <div class="fiocco" style="left:@(f.X)%; width:@(f.R)px; height:@(f.R)px; animation-duration:@(Svg.N(f.Durata))s; animation-delay:@(Svg.N(f.Ritardo))s"></div>
+    }
+</div>
+
+@code {
+    private const double LarghezzaSlitta = 230;
+    private const double SpazioRenna = 170;
+    private const double LarghezzaCarrello = 180;
+
+    private readonly record struct Stella(int X, int Y, double R, double Ritardo);
+    private readonly record struct Fiocco(int X, int R, double Durata, double Ritardo);
+
+    private Stella[] _stelle = [];
+    private Fiocco[] _fiocchi = [];
+
+    private SlittaSnapshot _stato = new(false, []);
+    private CarrelloSnapshot _carrello = new(false, []);
+
+    private string ClasseBufera => _stato.Bufera is { } b
+        ? $"bufera bufera-{b.Intensita.ToString().ToLowerInvariant()}"
+        : "";
+
+    private int FiocchiVisibili => _stato.Bufera?.Intensita switch
+    {
+        Intensita.Leggera => 130,
+        Intensita.Forte => 190,
+        Intensita.Tormenta => 260,
+        _ => 70
+    };
+
+    private IReadOnlyList<RennaSnapshot> Renne => _stato.Renne;
+    private double VelocitaTotale => _stato.VelocitaTotale;
+    private bool InVolo => _stato.InVolo && VelocitaTotale > 0;
+
+    private double LarghezzaSquadra => LarghezzaSlitta + 20 + Renne.Count * SpazioRenna;
+    private double LarghezzaTotale => LarghezzaSquadra + (_carrello.Attaccato ? LarghezzaCarrello : 0);
+    private double Larghezza => Math.Max(1200, LarghezzaTotale + 120);
+    private double InizioSquadra => (Larghezza - LarghezzaTotale) / 2 + (_carrello.Attaccato ? LarghezzaCarrello : 0);
+    private int Tessere => (int)Math.Ceiling(Larghezza / 1600) + 1;
+
+    // La prima renna aggiunta guida la squadra: sta più avanti di tutte (a destra).
+    private double PosizioneRenna(int indice) =>
+        InizioSquadra + LarghezzaSlitta + 20 + (Renne.Count - 1 - indice) * SpazioRenna;
+
+    private string Redini
+    {
+        get
+        {
+            var punti = new List<string> { Fmt(InizioSquadra + 210, 300) };
+            for (var i = Renne.Count - 1; i >= 0; i--)
+            {
+                punti.Add(Fmt(PosizioneRenna(i) + 100, 308));
+            }
+            return string.Join(" ", punti);
+        }
+    }
+
+    // Più renne e più veloci = paesaggio che scorre più in fretta.
+    private string Durata(double base_) =>
+        InVolo ? FormattableString.Invariant($"{base_ / Math.Max(1, VelocitaTotale):0.0}s") : "0s";
+
+    private static string Fmt(double x, double y) => $"{Svg.N(x)},{Svg.N(y)}";
+
+    protected override void OnInitialized()
+    {
+        _stato = Slitta.Fotografia();
+        _carrello = CarrelloDeiRegali.Fotografia();
+        Slitta.Cambiato += AlCambiamento;
+        CarrelloDeiRegali.Cambiato += AlCambiamento;
+
+        var caso = new Random(1225);
+        _stelle = Enumerable.Range(0, 90)
+            .Select(_ => new Stella(caso.Next(0, 2400), caso.Next(0, 330), caso.NextDouble() * 1.6 + 0.6, caso.NextDouble() * 4))
+            .ToArray();
+        _fiocchi = Enumerable.Range(0, 260)
+            .Select(_ => new Fiocco(caso.Next(0, 100), caso.Next(3, 8), caso.NextDouble() * 6 + 6, -caso.NextDouble() * 12))
+            .ToArray();
+    }
+
+    private void AlCambiamento() => InvokeAsync(() =>
+    {
+        _stato = Slitta.Fotografia();
+        _carrello = CarrelloDeiRegali.Fotografia();
+        StateHasChanged();
+    });
+
+    public void Dispose()
+    {
+        Slitta.Cambiato -= AlCambiamento;
+        CarrelloDeiRegali.Cambiato -= AlCambiamento;
+    }
+}

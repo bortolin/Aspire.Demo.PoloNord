@@ -1,0 +1,26 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "Polo Nord S.p.A. – Platform Team",
+  "classifications": [ "Aspire", "Polo Nord", "Blazor" ],
+  "identity": "PoloNord.Templates.Slitta",
+  "name": "Slitta del Polo Nord",
+  "description": "AppHost Aspire con la slitta Blazor del Polo Nord, pronta per le renne del platform team.",
+  "shortName": "polonord-slitta",
+  "tags": { "language": "C#", "type": "solution" },
+  "preferNameDirectory": true,
+  "sources": [
+    {
+      "modifiers": [
+        { "exclude": [ "**/bin/**", "**/obj/**", "**/.DS_Store" ] }
+      ]
+    }
+  ],
+  "symbols": {
+    "userSecretsId": {
+      "type": "generated",
+      "generator": "guid",
+      "replaces": "00000000-0000-0000-0000-00000000babb",
+      "parameters": { "defaultFormat": "d" }
+    }
+  }
+}

@@ -1,0 +1,29 @@
+@* La slitta con Babbo Natale e il sacco dei regali. Coordinate locali: circa 240 x 140. *@
+<g class="slitta" transform="translate(@Svg.N(X) @Svg.N(Y))">
+    @* sacco dei regali *@
+    <path class="sacco" d="M18 52 Q8 10 46 6 Q84 4 76 52 Z" />
+    <rect class="regalo verde" x="30" y="-8" width="22" height="20" rx="2" />
+    <rect class="regalo blu" x="50" y="-2" width="18" height="16" rx="2" />
+    <path class="nastro" d="M41 -8 V12 M30 2 H52 M59 -2 V14 M50 6 H68" />
+
+    @* Babbo Natale *@
+    <circle class="giubba" cx="128" cy="36" r="24" />
+    <circle class="viso" cx="136" cy="6" r="13" />
+    <path class="barba" d="M124 8 Q136 34 150 8 Q144 18 136 18 Q128 18 124 8 Z" />
+    <path class="cappello" d="M123 0 Q134 -26 156 -18 Q144 -12 149 -2 Z" />
+    <circle class="pompon" cx="158" cy="-18" r="5" />
+    <rect class="bordo" x="121" y="-4" width="30" height="6" rx="3" />
+
+    @* scocca *@
+    <path class="scocca" d="M8 44 L176 44 Q214 44 212 84 L200 110 L36 110 Q6 110 8 80 Z" />
+    <path class="decoro" d="M40 66 Q60 50 80 66 T120 66 T160 66" />
+
+    @* pattini *@
+    <path class="pattino" d="M50 110 L56 128 M170 110 L164 128" />
+    <path class="pattino" d="M4 128 L200 128 Q232 128 228 100" />
+</g>
+
+@code {
+    [Parameter] public double X { get; set; }
+    [Parameter] public double Y { get; set; }
+}
